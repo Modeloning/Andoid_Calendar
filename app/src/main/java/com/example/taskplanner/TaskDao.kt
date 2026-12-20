@@ -28,6 +28,13 @@ interface TaskDao {
     @Query("SELECT * FROM tasks")
     suspend fun getAllTasks(): List<Task>
 
+    @Query("SELECT * FROM tasks WHERE date = :date ORDER BY time, id")
+    fun observeDay(date: String): Flow<List<Task>>
+
+    // Дата хранится в исходном формате dd.MM.yyyy. Ключ месяца включает год.
+    @Query("SELECT DISTINCT date FROM tasks WHERE substr(date, 4) = :month")
+    fun markedDates(month: String): Flow<List<String>>
+
     @Query("SELECT * FROM tasks WHERE date = :date")
     suspend fun getTasksByDate(date: String): List<Task>
 }

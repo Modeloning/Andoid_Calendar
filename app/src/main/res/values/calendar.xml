@@ -1,0 +1,17 @@
+<resources>
+    <string name="today">Сегодня</string>
+    <string name="previous_month">Предыдущий месяц</string>
+    <string name="next_month">Следующий месяц</string>
+    <string name="day_with_tasks">%1$s, есть задачи</string>
+    <string name="free_day">Планов на этот день пока нет</string>
+    <string name="today_label">Сегодня, %1$s</string>
+    <string-array name="short_week">
+        <item>ПН</item><item>ВТ</item><item>СР</item><item>ЧТ</item>
+        <item>ПТ</item><item>СБ</item><item>ВС</item>
+    </string-array>
+    <style name="MonthArrow">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+</resources>

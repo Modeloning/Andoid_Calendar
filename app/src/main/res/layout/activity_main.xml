@@ -27,6 +27,16 @@
             android:textColor="@color/board_ink"
             android:textSize="21sp"
             android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/today"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/today"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <FrameLayout

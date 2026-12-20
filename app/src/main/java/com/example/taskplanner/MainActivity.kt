@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -22,6 +23,12 @@ import java.time.LocalDate
 class MainActivity : AppCompatActivity() {
     private val model by viewModels<TaskViewModel>()
 
+    private val editor = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            PlannerDates.parse(result.data?.getStringExtra("date"))?.let(model::select)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
@@ -34,21 +41,29 @@ class MainActivity : AppCompatActivity() {
             panel.setPadding(0, 0, 0, bars.bottom)
             insets
         }
+        val calendar = MonthAdapter(model::select, model::shiftMonth)
         val overview = OverviewAdapter()
         val rows = TaskAdapter({ openEditor(it.id) }, model::updateTask)
         val list = findViewById<RecyclerView>(R.id.tasksRecyclerView)
         list.layoutManager = LinearLayoutManager(this)
-        list.adapter = ConcatAdapter(overview, rows)
+        list.adapter = ConcatAdapter(calendar, overview, rows)
         list.itemAnimator = null
+        findViewById<View>(R.id.today).setOnClickListener {
+            model.select(LocalDate.now())
+            list.scrollToPosition(0)
+        }
         ItemTouchHelper(SwipeToDelete(rows, model::deleteTask)).attachToRecyclerView(list)
         findViewById<View>(R.id.addTaskButton).setOnClickListener { openEditor() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    model.tasks.collect { tasks ->
-                        overview.show(getString(R.string.all_tasks), tasks)
-                        rows.submitList(tasks)
+                    model.agenda.collect { page ->
+                        calendar.show(page.date, page.marks)
+                        val date = page.date.format(PlannerDates.day)
+                        val heading = if (page.date == LocalDate.now()) getString(R.string.today_label, date) else date
+                        overview.show(heading, page.tasks)
+                        rows.submitList(page.tasks)
                     }
                 }
                 launch {
@@ -61,6 +76,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openEditor(id: Int = 0) {
-        startActivity(AddEditTaskActivity.intent(this, LocalDate.now(), id))
+        editor.launch(AddEditTaskActivity.intent(this, model.selected, id))
     }
 }

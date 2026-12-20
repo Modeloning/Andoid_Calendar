@@ -236,12 +236,11 @@ class AddEditTaskActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_ID = "task_id"
         private const val EXTRA_DATE = "date"
-        private val DATE = DateTimeFormatter.ofPattern("dd.MM.uuuu", Locale.ROOT)
-            .withResolverStyle(ResolverStyle.STRICT)
+        private val DATE = PlannerDates.stored
         private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
             .withResolverStyle(ResolverStyle.STRICT)
 
-        private fun readDate(text: String?) = text?.let { runCatching { LocalDate.parse(it, DATE) }.getOrNull() }
+        private fun readDate(text: String?) = PlannerDates.parse(text)
         private fun readTime(text: String?) = text?.let { runCatching { LocalTime.parse(it, TIME) }.getOrNull() }
 
         fun intent(context: Context, day: LocalDate, id: Int = 0): Intent =

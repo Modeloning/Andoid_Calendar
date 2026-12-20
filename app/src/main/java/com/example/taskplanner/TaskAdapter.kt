@@ -40,7 +40,7 @@ class TaskAdapter(
         title.paintFlags = if (task.isDone) title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             else title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         title.setTextColor(context.getColor(if (task.isDone) R.color.muted else R.color.ink))
-        details.text = listOf(task.date, task.description).filter { it.isNotBlank() }.joinToString("  ·  ")
+        details.text = task.description
         details.isVisible = details.text.isNotBlank()
         time.text = task.time
         status.contentDescription = context.getString(R.string.mark_done, task.title)
