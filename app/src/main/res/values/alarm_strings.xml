@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_channel_name">Напоминания о задачах</string>
+    <string name="alarm_channel_description">Уведомления в день и время, выбранные для задачи</string>
+    <string name="alarm_schedule">%1$s в %2$s</string>
+</resources>

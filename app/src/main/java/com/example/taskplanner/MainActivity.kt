@@ -1,5 +1,9 @@
 package com.example.taskplanner
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -29,6 +33,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        if (!allowed) Toast.makeText(this, R.string.notifications_off, Toast.LENGTH_LONG).show()
+    }
+
+    private fun requestAlerts() {
+        if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+            == PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("planner", MODE_PRIVATE)
+        if (!prefs.getBoolean("notification_prompt", false)) {
+            prefs.edit().putBoolean("notification_prompt", true).apply()
+            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openReminder(intent)
+    }
+
+    private fun openReminder(intent: Intent) {
+        PlannerDates.parse(intent.getStringExtra("date"))?.let {
+            model.select(it)
+            findViewById<RecyclerView>(R.id.tasksRecyclerView).scrollToPosition(0)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
@@ -55,6 +86,10 @@ class MainActivity : AppCompatActivity() {
         ItemTouchHelper(SwipeToDelete(rows, model::deleteTask)).attachToRecyclerView(list)
         findViewById<View>(R.id.addTaskButton).setOnClickListener { openEditor() }
 
+        if (savedInstanceState == null) {
+            openReminder(intent)
+            requestAlerts()
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
