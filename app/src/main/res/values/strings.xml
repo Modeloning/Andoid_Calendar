@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Планировщик задач</string>
+    <string name="main_title">Мои задачи</string>
+    <string name="task_1"><b>Подготовить презентацию</b>\n06.10.2026 · 13:30</string>
+    <string name="task_2"><b>Повторить Kotlin</b>\n07.10.2026 · 18:00</string>
+    <string name="task_3"><b>Закончить практику</b>\n08.10.2026 · 15:00</string>
+    <string name="task_4"><b>Прочитать статью</b>\n09.10.2026 · 20:30</string>
+    <string name="task_5"><b>Составить план недели</b>\n10.10.2026 · 10:00</string>
+</resources>
