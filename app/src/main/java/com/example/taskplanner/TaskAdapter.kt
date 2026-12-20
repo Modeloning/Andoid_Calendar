@@ -16,6 +16,13 @@ class TaskAdapter(
     private val onStatus: (Task) -> Unit
 ) : ListAdapter<Task, TaskAdapter.TaskViewHolder>(Changes) {
 
+    var showDate = false
+        set(value) {
+            if (value == field) return
+            field = value
+            notifyItemRangeChanged(0, itemCount)
+        }
+
     private object Changes : DiffUtil.ItemCallback<Task>() {
         override fun areItemsTheSame(oldItem: Task, newItem: Task) = oldItem.id == newItem.id
         override fun areContentsTheSame(oldItem: Task, newItem: Task) = oldItem == newItem
@@ -40,7 +47,9 @@ class TaskAdapter(
         title.paintFlags = if (task.isDone) title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             else title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         title.setTextColor(context.getColor(if (task.isDone) R.color.muted else R.color.ink))
-        details.text = task.description
+        details.text = if (showDate) {
+            listOf(task.date, task.description).filter { it.isNotBlank() }.joinToString("  ·  ")
+        } else task.description
         details.isVisible = details.text.isNotBlank()
         time.text = task.time
         status.contentDescription = context.getString(R.string.mark_done, task.title)

@@ -1,0 +1,21 @@
+<resources>
+    <string name="search">Поиск</string>
+    <string name="close_search">Закрыть поиск</string>
+    <string name="query_hint">Поиск по названию</string>
+    <string name="matches">Результаты</string>
+    <string name="no_matches">Совпадений нет. Измените запрос.</string>
+    <string name="settings">Настройки</string>
+    <string name="dark_mode">Тёмная тема</string>
+    <string name="sort_order">Порядок задач</string>
+    <string name="by_time">По дате и времени</string>
+    <string name="by_title">По алфавиту</string>
+    <string name="pending_first">Сначала невыполненные</string>
+    <string name="manage_notifications">Настроить уведомления</string>
+    <string name="apply_settings">Применить</string>
+    <style name="OrderOption" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

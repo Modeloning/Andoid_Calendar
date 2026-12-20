@@ -18,7 +18,15 @@ class OverviewAdapter : RecyclerView.Adapter<OverviewAdapter.Header>() {
     private var total = 0
     private var done = 0
 
-    fun show(label: String, tasks: List<Task>) {
+    private var emptyLabel = R.string.free_day
+
+    fun show(label: String, page: Agenda) {
+        val tasks = page.tasks
+        emptyLabel = when {
+            page.query.isNotBlank() -> R.string.no_matches
+            page.search -> R.string.no_tasks
+            else -> R.string.free_day
+        }
         title = label
         total = tasks.size
         done = tasks.count { it.isDone }
@@ -34,6 +42,7 @@ class OverviewAdapter : RecyclerView.Adapter<OverviewAdapter.Header>() {
         name.text = title
         count.isVisible = total > 0
         count.text = itemView.context.getString(R.string.progress_label, done, total)
+        empty.setText(emptyLabel)
         empty.isVisible = total == 0
     }
 }

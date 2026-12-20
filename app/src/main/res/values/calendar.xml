@@ -1,4 +1,5 @@
 <resources>
+    <string name="day_number">%1$d</string>
     <string name="today">Сегодня</string>
     <string name="previous_month">Предыдущий месяц</string>
     <string name="next_month">Следующий месяц</string>

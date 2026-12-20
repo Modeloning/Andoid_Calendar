@@ -33,7 +33,9 @@ class MonthAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MonthHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_month, parent, false)
         return MonthHolder(view).apply {
-            days.layoutManager = GridLayoutManager(view.context, 7)
+            days.layoutManager = object : GridLayoutManager(view.context, 7) {
+                override fun canScrollVertically() = false
+            }
             days.itemAnimator = null
             view.findViewById<View>(R.id.previousMonth).setOnClickListener { onMonth(-1) }
             view.findViewById<View>(R.id.nextMonth).setOnClickListener { onMonth(1) }
@@ -74,7 +76,7 @@ private class DaysAdapter(
         val number = view.findViewById<TextView>(R.id.dayNumber)
         val dot = view.findViewById<View>(R.id.marker)
         val active = date == selected
-        number.text = date.dayOfMonth.toString()
+        number.text = view.context.getString(R.string.day_number, date.dayOfMonth)
         number.isSelected = active
         number.setTextColor(view.context.getColor(if (active) R.color.on_accent else R.color.board_ink))
         number.setBackgroundResource(when (date) {
