@@ -5,11 +5,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 
 class TaskAdapter(
-    private val tasks: List<Task>,
     private val onTaskClick: (Task) -> Unit
-) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
+) : ListAdapter<Task, TaskAdapter.TaskViewHolder>(Changes) {
+
+    private object Changes : DiffUtil.ItemCallback<Task>() {
+        override fun areItemsTheSame(oldItem: Task, newItem: Task) = oldItem.id == newItem.id
+        override fun areContentsTheSame(oldItem: Task, newItem: Task) = oldItem == newItem
+    }
 
     class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
@@ -33,7 +39,7 @@ class TaskAdapter(
         holder: TaskViewHolder,
         position: Int
     ) {
-        val task = tasks[position]
+        val task = getItem(position)
 
         holder.title.text = task.title
         holder.date.text = task.date
@@ -47,9 +53,5 @@ class TaskAdapter(
         holder.itemView.setOnClickListener {
             onTaskClick(task)
         }
-    }
-
-    override fun getItemCount(): Int {
-        return tasks.size
     }
 }

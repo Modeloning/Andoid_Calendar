@@ -12,7 +12,7 @@ class TaskDetailActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_task_detail)
 
-        intent.getIntExtra("task_id", 0)
+        val taskId = intent.getIntExtra("task_id", 0)
         val title = intent.getStringExtra("title")
         val description = intent.getStringExtra("description")
         val date = intent.getStringExtra("date")
@@ -47,7 +47,7 @@ class TaskDetailActivity : AppCompatActivity() {
             completeButton.text = getString(R.string.already_done)
 
             val resultIntent = Intent()
-            resultIntent.putExtra("completed", true)
+            resultIntent.putExtra("task_id", taskId)
 
             setResult(RESULT_OK, resultIntent)
         }
