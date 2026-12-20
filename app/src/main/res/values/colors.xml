@@ -1,5 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="paper">#F1F4FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#0D1934</color>
+    <color name="muted">#53627C</color>
+    <color name="primary">#174ADC</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="accent">#E5FA6A</color>
+    <color name="line">#D8E0EF</color>
+    <color name="on_accent">#112450</color>
+    <color name="board">#174ADC</color>
+    <color name="subtle">#E7EFFF</color>
+    <color name="board_ink">#FFFFFF</color>
+    <color name="faint">#D0DEFF</color>
+    <color name="danger">#B5223E</color>
 </resources>

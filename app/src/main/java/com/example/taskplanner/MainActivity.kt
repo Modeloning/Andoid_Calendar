@@ -1,61 +1,66 @@
 package com.example.taskplanner
 
-import android.content.Intent
 import android.os.Bundle
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
+import android.view.View
+import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.ConcatAdapter
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class MainActivity : AppCompatActivity() {
     private val model by viewModels<TaskViewModel>()
-    private val add = registerForActivityResult(StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK) result.data?.let {
-            model.addTask(Task(
-                title = it.getStringExtra("title").orEmpty(),
-                description = it.getStringExtra("description").orEmpty(),
-                date = it.getStringExtra("date").orEmpty(),
-                time = "15:00"
-            ))
-        }
-    }
-
-    private val details = registerForActivityResult(StartActivityForResult()) { result ->
-        val id = result.data?.getIntExtra("task_id", 0)
-        if (result.resultCode == RESULT_OK) {
-            model.tasks.value.firstOrNull { it.id == id }?.let { model.updateTask(it.copy(isDone = true)) }
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContentView(R.layout.activity_main)
-        val rows = TaskAdapter { task ->
-            details.launch(Intent(this, TaskDetailActivity::class.java).apply {
-                putExtra("task_id", task.id)
-                putExtra("title", task.title)
-                putExtra("description", task.description)
-                putExtra("date", task.date)
-                putExtra("completed", task.isDone)
-            })
+        val panel = findViewById<View>(R.id.contentPanel)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
+            val mask = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            val bars = insets.getInsets(mask)
+            view.setPadding(bars.left, bars.top, bars.right, 0)
+            panel.setPadding(0, 0, 0, bars.bottom)
+            insets
         }
-        findViewById<RecyclerView>(R.id.tasksRecyclerView).apply {
-            layoutManager = LinearLayoutManager(context)
-            adapter = rows
-        }
-        findViewById<FloatingActionButton>(R.id.addTaskButton).setOnClickListener {
-            add.launch(Intent(this, AddTaskActivity::class.java))
-        }
+        val overview = OverviewAdapter()
+        val rows = TaskAdapter({ openEditor(it.id) }, model::updateTask)
+        val list = findViewById<RecyclerView>(R.id.tasksRecyclerView)
+        list.layoutManager = LinearLayoutManager(this)
+        list.adapter = ConcatAdapter(overview, rows)
+        list.itemAnimator = null
+        ItemTouchHelper(SwipeToDelete(rows, model::deleteTask)).attachToRecyclerView(list)
+        findViewById<View>(R.id.addTaskButton).setOnClickListener { openEditor() }
+
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                model.tasks.collect { rows.submitList(it) }
+                launch {
+                    model.tasks.collect { tasks ->
+                        overview.show(getString(R.string.all_tasks), tasks)
+                        rows.submitList(tasks)
+                    }
+                }
+                launch {
+                    model.saveError.collect { failed ->
+                        if (failed) Toast.makeText(this@MainActivity, R.string.write_failed, Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
+    }
+
+    private fun openEditor(id: Int = 0) {
+        startActivity(AddEditTaskActivity.intent(this, LocalDate.now(), id))
     }
 }

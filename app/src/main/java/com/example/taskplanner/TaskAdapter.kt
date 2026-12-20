@@ -1,15 +1,19 @@
 package com.example.taskplanner
 
+import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
 
 class TaskAdapter(
-    private val onTaskClick: (Task) -> Unit
+    private val onTaskClick: (Task) -> Unit,
+    private val onStatus: (Task) -> Unit
 ) : ListAdapter<Task, TaskAdapter.TaskViewHolder>(Changes) {
 
     private object Changes : DiffUtil.ItemCallback<Task>() {
@@ -17,41 +21,35 @@ class TaskAdapter(
         override fun areContentsTheSame(oldItem: Task, newItem: Task) = oldItem == newItem
     }
 
-    class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-
-        val title: TextView = itemView.findViewById(R.id.textTaskTitle)
-        val date: TextView = itemView.findViewById(R.id.textTaskDate)
-        val status: TextView = itemView.findViewById(R.id.textTaskStatus)
+    class TaskViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val title: TextView = view.findViewById(R.id.textTaskTitle)
+        val details: TextView = view.findViewById(R.id.textTaskDate)
+        val status: CheckBox = view.findViewById(R.id.textTaskStatus)
+        val time: TextView = view.findViewById(R.id.textTaskTime)
     }
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): TaskViewHolder {
-
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_task, parent, false)
-
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_task, parent, false)
         return TaskViewHolder(view)
     }
 
-    override fun onBindViewHolder(
-        holder: TaskViewHolder,
-        position: Int
-    ) {
+    override fun onBindViewHolder(holder: TaskViewHolder, position: Int) = with(holder) {
         val task = getItem(position)
-
-        holder.title.text = task.title
-        holder.date.text = task.date
-
-        if (task.isDone) {
-            holder.status.text = holder.itemView.context.getString(R.string.task_done)
-        } else {
-            holder.status.text = holder.itemView.context.getString(R.string.task_not_done)
+        val context = itemView.context
+        title.text = task.title
+        title.paintFlags = if (task.isDone) title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            else title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+        title.setTextColor(context.getColor(if (task.isDone) R.color.muted else R.color.ink))
+        details.text = listOf(task.date, task.description).filter { it.isNotBlank() }.joinToString("  ·  ")
+        details.isVisible = details.text.isNotBlank()
+        time.text = task.time
+        status.contentDescription = context.getString(R.string.mark_done, task.title)
+        status.isChecked = task.isDone
+        status.setOnClickListener {
+            val value = status.isChecked
+            status.isChecked = task.isDone
+            onStatus(task.copy(isDone = value))
         }
-
-        holder.itemView.setOnClickListener {
-            onTaskClick(task)
-        }
+        itemView.setOnClickListener { onTaskClick(task) }
     }
 }

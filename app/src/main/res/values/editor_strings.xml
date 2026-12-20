@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_new_task">Новая задача</string>
+    <string name="editor_edit_task">Изменить задачу</string>
+    <string name="editor_back">Назад</string>
+    <string name="editor_title">Название</string>
+    <string name="editor_description">Описание</string>
+    <string name="editor_optional">Необязательно</string>
+    <string name="editor_schedule">Дата и время</string>
+    <string name="editor_date">Дата, %1$s</string>
+    <string name="editor_time">Время, %1$s</string>
+    <string name="editor_pick_date">Выбрать дату</string>
+    <string name="editor_pick_time">Время</string>
+    <string name="editor_save">Сохранить</string>
+    <string name="editor_saving">Сохранение…</string>
+    <string name="editor_missing_title">Введите название задачи</string>
+    <string name="editor_missing_schedule">Выберите дату и время задачи</string>
+    <string name="editor_not_found">Задача уже удалена</string>
+    <string name="editor_load_error">Не удалось загрузить задачу</string>
+    <string name="editor_save_error">Не удалось сохранить задачу. Попробуйте ещё раз.</string>
+</resources>
